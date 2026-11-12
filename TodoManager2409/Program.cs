@@ -1,14 +1,20 @@
-﻿using Microsoft.VisualBasic.FileIO;
+﻿using System.Threading.Channels;
+using Microsoft.VisualBasic.FileIO;
 
 namespace TodoManager2409
 {
     internal class Program
     {
-        static List<Zadacha> tasks = new List<Zadacha>();
-        private static int nextId = 1;
+        //static TodoService service = new TodoService();
+
         static void Main(string[] args)
         {
-            while(true)
+            //TodoService service = new TodoService();
+            ////TodoStorage storage = new TodoStorage();
+            FileStorage fileStorage = new FileStorage("todos.json");
+            TodoService service = new TodoService(fileStorage);
+
+            while (true)
             {
                 Console.WriteLine("=== ЗАДАЧИ ===");
                 Console.WriteLine("1. Добавяне на задача");
@@ -24,19 +30,19 @@ namespace TodoManager2409
                 switch (choice)
                 {
                     case "1":
-                        AddTitle();
+                        AddTitle(service);
                         break;
 
                     case "2":
-                        ShowTasks();
+                        ShowTasks(service);
                         break;
 
                     case "3":
-                        CompleteTask();
+                        CompleteTask(service);
                         break;
                         
                     case "4":
-                        DeleteTask();
+                        DeleteTask(service);
                         break;
 
                     case "5":
@@ -52,115 +58,86 @@ namespace TodoManager2409
 
         }
         
-        static void AddTitle()
+        static void AddTitle(TodoService service)
         {
-            
+            Console.Clear();
+            Console.WriteLine();
             Console.WriteLine("--- Добавяне на нова задача ---");
             Console.Write("Въведете заглавие: ");
             string title = Console.ReadLine();
             Console.Write("Въведете описание: ");
             string description = Console.ReadLine();
             Console.Write("Въведете краен срок: ");
-            DateTime date = DateTime.Parse(Console.ReadLine());
-           
-            Zadacha task = new Zadacha(nextId, title, description, date, false);
-            tasks.Add(task);
-            nextId++;
+            DateTime date;
+            while(!DateTime.TryParse(Console.ReadLine(), out date))
+            {
+                Console.WriteLine("Невалидна дата.Въведи отново");
+                Console.Write("Краен срок: ");
+            }
+            service.Add(title, description, date);
             Console.WriteLine("Задачата е добавена!");
+
+
         }
 
-        static void ShowTasks()
+        static void ShowTasks(TodoService service)
         {
-            if (tasks.Count == 0)
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("==== Всички задачи ====");
+
+            var todos = service.GetAll();
+            if (todos.Count == 0)
             {
                 Console.WriteLine("Няма въведени задачи");
                 return;
             }
             else
             {
-                foreach (Zadacha todoItem in tasks)
+                foreach (Zadacha todoItem in todos)
                 {
-                    string status = "";
-                    if (todoItem.IsCompleted) status = "Завършена";
-                    else status = "Незавършена";
-
-                    Console.WriteLine($"{todoItem.Id}. {todoItem.Title}" +
-                        $"\n {todoItem.Description}" +
-                        $"\n {todoItem.Date:d}" +
-                        $"\n Статус: {status}");
+                    Console.WriteLine($"{todoItem}");
+   
                 }
             }
             
         }
-        static void CompleteTask()
+        static void CompleteTask(TodoService service)
         {
-            //ShowTasks();
-            //if (tasks.Count == 0) return;
-            //Console.WriteLine("Въведи номер на задачата: ");
+           
             
             Console.Clear();
             Console.WriteLine("=====  Маркирай задача като завършена =======");
-            foreach (Zadacha todoItem in tasks)
-            {
-                Console.WriteLine($"{todoItem.Id}. {todoItem.Title}");
-            }
+            ShowTasks(service);
             Console.Write("Избери Id: ");
             int id = int.Parse(Console.ReadLine());
 
-            Zadacha completedTask = null;
+            service.Complete(id);
+            Console.WriteLine("Задачата е изпълнена");
 
-            foreach (Zadacha todoItem in tasks)
-            {
-                if (todoItem.Id == id)
-                {
-                    completedTask = todoItem;
-                    break;
-                }
-            }
-            
-            //int nomer = int.Parse(Console.ReadLine());
-            if (completedTask != null)
-            {
-                completedTask.IsCompleted = true;
-                Console.WriteLine("Задачата е изпълнена");
-            }
-            else
-            {
-                Console.WriteLine("Няма такава задача с ID");
-            }
+           
         }
-        static void DeleteTask()
+        static void DeleteTask(TodoService service)
         {
-            //ShowTasks();
-            //if(tasks.Count == 0) return;
-            //Console.Write("Въведи номер на задачата: ");
-            //int nomer = int.Parse(Console.ReadLine());
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("=====  Изтрий задача =======\n");
+            ShowTasks(service);
 
-            foreach (Zadacha todoItem in tasks)
-            {
-                Console.WriteLine($"{todoItem.Id}. {todoItem.Title}");
-            }
             Console.Write("Избери Id: ");
-            int id = int.Parse(Console.ReadLine());
-            Zadacha deleteTask = null;
+            int id;
 
-            foreach (Zadacha todoItem in tasks)
+            while (!int.TryParse(Console.ReadLine(), out id))
             {
-                if (todoItem.Id == id)
-                {
-                    deleteTask = todoItem;
-                    break;
-                }
+                Console.WriteLine("Невалидно id.");
+                Console.Write("Избери Id: ");
             }
 
-            if (deleteTask != null)
-            {
-                tasks.Remove(deleteTask);
-                Console.WriteLine("Задачата е изтрита.");
-            }
-            else
-                Console.WriteLine("Няма задача с такова ID");
+            service.Delete(id);
 
+            Console.WriteLine("Задачата е изтрита.");
+
+    
 
         }
     }

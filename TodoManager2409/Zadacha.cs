@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.VisualBasic;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,19 +9,44 @@ namespace TodoManager2409
 {
     internal class Zadacha
     {
+        private bool isComleted;
+        private string title;
         public int Id { get; set; }
-        public string Title { get; set; }
-        public string Description { get; set; }
-        public DateTime Date {  get; set; }
-        public bool IsCompleted { get; set; } 
+        public string Title
+        {
+            get
+            {
+                return title;
+            }
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                    throw new ArgumentException("Заглавието е задължително");
 
-        public Zadacha(int id,string title, string description, DateTime date, bool isCompleted)
+                title = value;
+            }
+        }
+        public string Description { get; set; }
+        public DateTime Date { get; set; }
+        public bool IsCompleted
+        {
+            get
+            {
+                return isComleted;
+            }
+            private set
+            {
+                isComleted = value;
+            }
+        }
+
+        public Zadacha(int id, string title, string description, DateTime date, bool isCompleted)
         {
             if (id <= 0)
             {
                 throw new ArgumentOutOfRangeException("Id трябва да е положително");
             }
-            if(string.IsNullOrEmpty(title))
+            if (string.IsNullOrEmpty(title))
             {
                 throw new ArgumentNullException("заглавие е задължително");
             }
@@ -32,17 +58,21 @@ namespace TodoManager2409
             IsCompleted = isCompleted;
         }
 
-        //public void PrintTasks()
-        //{
-        //    if (IsCompleted == true)
-        //    {
-        //        Console.Write("Zaglavie: " + Title +  "Opisanie: " + Description + "Kraen srok: " + Date);
-        //    }
-        //    else
-        //    {
-        //        Console.Write("Zaglavie: " + Title + "Opisanie: " + Description + "Kraen srok: " + Date + "Статус: не е изпълнена ");
-        //    }
-            
-        //}
+        public void Completed()
+        {
+            if (IsCompleted)
+                throw new InvalidOperationException(
+                    "Задачата вече е завършена.");
+
+            isComleted = true;
+        }
+
+        public override string ToString()
+        {
+            var status = IsCompleted ? "Завършена" : "Незавършена";
+
+            return $"{Id}. {Title} | {Description} | {Date:d} | {status}";
+        }
+        
     }
 }
