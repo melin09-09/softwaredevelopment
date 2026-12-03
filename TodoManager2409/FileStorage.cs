@@ -31,7 +31,7 @@ namespace TodoManager2409
         {
             string json = JsonSerializer.Serialize(todosStorage);
 
-            File.WriteAllText(path, json);  
+            File.WriteAllText(path, json);
         }
 
     }
