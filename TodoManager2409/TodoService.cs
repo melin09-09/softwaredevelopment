@@ -36,7 +36,7 @@ namespace TodoManager2409
 
         public void Add(string title, string description, DateTime date)
         {
-            Zadacha task = new Zadacha(storage.NextId, title, description, date, false);
+            Zadacha task = new Zadacha(storage.NextId, title, description, date);
             storage.Todos.Add(task);
             storage.NextId++;
 
